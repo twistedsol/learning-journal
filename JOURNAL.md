@@ -88,4 +88,24 @@ Newest entries at the bottom.
 
 **Next**
 - Install Terraform and run validate and plan on the fixed file.
-- Run the Checkov scan in GitHub Actions, like my other labs. 
+- Run the Checkov scan in GitHub Actions, like my other labs.
+- ## Nov 18 – Dec 1: FleetLens significant stops
+
+**What I built:** I added a "significant stops" feature to FleetLens, my fleet monitoring demo. It finds every time a truck stops, from GPS points, and shows it in three places: a playback timeline with a map, a report, and a fleet summary.
+
+**How it works**
+- A stop is found when the truck's speed stays at or under a small limit and its GPS position stays inside a small radius.
+- Stops under 5 minutes are insignificant, 5 to 15 minutes are short, and over 15 minutes are significant. These limits can be changed.
+- The report shows ten fields per stop: truck, device, trip date, location, start time, end time, duration, coordinates, trip reference and classification. It can be filtered and downloaded as Excel or PDF.
+- It reads real exports from the tracking platform (CSV or Excel), and a second file of lock and unlock events, so I can see when a lock was opened during a stop.
+- Stops get flags: night stop, long stop, unapproved place, lock opened. Places I approve (depots, fuel stations) are named and not flagged.
+- A simulated customer screen shows how lock and unlock could work safely. Locking is always allowed. Unlocking is allowed when the truck is stopped inside an authorized zone, needs approval from the fleet team when it is not, and is blocked when the truck is moving or an alarm is active. Every command goes in a log.
+
+**What I learned**
+- Real exports are different from what is on screen. A title row sits above the headers, and the same field has different names in different reports. I test with real files early and match column names loosely.
+- A feature that needs two files only works when both cover the same truck and the same day.
+- The requirement document's own example did not add up (12/01 to 13/01 is not 50 minutes). I checked the example before building on it.
+- A demo can show the workflow, but a real lock command has to come from the platform or its API. I wrote to the vendor to ask whether customers can do it themselves.
+- When a file will not load, the error message on the page tells you what is wrong, so I read that first.
+
+**Next:** try an export where the GPS file and the lock file cover the same truck and day, add approved places, and wait for the vendor's answer on customer lock and unlock.
