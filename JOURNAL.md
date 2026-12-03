@@ -109,3 +109,21 @@ Newest entries at the bottom.
 - When a file will not load, the error message on the page tells you what is wrong, so I read that first.
 
 **Next:** try an export where the GPS file and the lock file cover the same truck and day, add approved places, and wait for the vendor's answer on customer lock and unlock.
+
+## Dec 1-2, 2026: MFA on my AWS sign-in, and Checkov in GitHub Actions
+
+**What I did**
+- Turned on multi-factor authentication for my AWS sign-in with two different devices: a passkey/security key and an authenticator app. I set a recovery email too.
+- Signed out and back in using the authenticator code, to prove the backup method works.
+- Added a GitHub Actions workflow to my `terraform-s3-lab` repo that runs Checkov on the hardened Terraform on every push and pull request. I added a status badge and an "Automatic check" section to the README.
+
+**What I learned**
+- A second MFA device matters: if the one device is lost or reset, you can be locked out of the account.
+- I should test the backup method, not only the first one.
+- A green workflow run with `--soft-fail` proves nothing, because it stays green whatever Checkov finds. Read the "Passed checks" line in the log.
+- `--skip-check` makes Checkov not run those checks at all, so the "Skipped" count stays at 0.
+- The four findings I left on purpose are now skipped by name, so the run shows 16 passed and 0 failed, and any other finding is set up to fail it.
+- The GitHub editor adds a `- ` when you press Enter or paste after a bullet line. A heading can turn into a bullet, so I check the Preview before committing.
+
+**Not done yet**
+- I did not run the on-purpose failing test (breaking one setting to watch the run turn red).
