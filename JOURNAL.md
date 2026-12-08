@@ -127,3 +127,15 @@ Newest entries at the bottom.
 
 **Not done yet**
 - I did not run the on-purpose failing test (breaking one setting to watch the run turn red).
+
+- ## Dec 8: IAM change alerts
+
+Built an email alert for IAM changes (new users, roles, access keys, policy changes) in my AWS account. The free plan is locked to Stockholm (eu-north-1), and IAM events only reach EventBridge in us-east-1, so I used a multi-region CloudTrail trail with CloudWatch Logs, a metric filter, an alarm and the existing SNS topic. Tested by creating a test user: the alarm fired about 10 minutes later.
+
+What I learned:
+- A free-plan account can only use its home region, so design around that.
+- A custom metric does not show up until the filter counts its first event, so create the alarm from the metric filter's Create alarm button.
+- Treat missing data as good for alarms that only fire on rare events.
+- It is slower than EventBridge (minutes, not seconds), and that is an honest trade-off.
+
+Repo: [iam-change-alerts](https://github.com/twistedsol/iam-change-alerts)
