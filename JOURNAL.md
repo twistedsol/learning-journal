@@ -128,7 +128,7 @@ Newest entries at the bottom.
 **Not done yet**
 - I did not run the on-purpose failing test (breaking one setting to watch the run turn red).
 
-- ## Dec 8: IAM change alerts
+ ## Dec 8: IAM change alerts
 
 Built an email alert for IAM changes (new users, roles, access keys, policy changes) in my AWS account. The free plan is locked to Stockholm (eu-north-1), and IAM events only reach EventBridge in us-east-1, so I used a multi-region CloudTrail trail with CloudWatch Logs, a metric filter, an alarm and the existing SNS topic. Tested by creating a test user: the alarm fired about 10 minutes later.
 
@@ -139,3 +139,11 @@ What I learned:
 - It is slower than EventBridge (minutes, not seconds), and that is an honest trade-off.
 
 Repo: [iam-change-alerts](https://github.com/twistedsol/iam-change-alerts)
+
+Dec 10 update: wrote the same setup as Terraform (`terraform/main.tf` in the repo) and scanned it with Checkov. First scan: 3 passed, 3 failed (logs kept only 30 days, log group not encrypted, SNS topic not encrypted). I left all three on purpose and wrote the reason next to each resource with `#checkov:skip` comments. Rescan: 3 passed, 0 failed, 3 skipped.
+
+What I learned:
+- A skip comment inside the code still counts as "Skipped" in the report, unlike the `--skip-check` flag, which hides the check entirely.
+- A CloudWatch alarm cannot publish to an SNS topic encrypted with the default AWS key. It needs a customer KMS key whose policy lets CloudWatch publish, so I did not turn it on without being able to test it.
+- Run the scan from the project folder, or it picks up other Terraform files nearby.
+- I have not run `terraform validate` or deployed it, and the README says so.
